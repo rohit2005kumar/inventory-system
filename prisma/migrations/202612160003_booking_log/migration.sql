@@ -1,0 +1,7 @@
+CREATE TABLE "Unbooked" (
+  "id" SERIAL PRIMARY KEY,
+  "orderId" TEXT NOT NULL,
+  "reference" TEXT NOT NULL UNIQUE,
+  "snapshot" JSONB NOT NULL,
+  "created" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP
+);

@@ -1,0 +1,11 @@
+import { Router } from "express";
+import * as controller from "../controllers/orders.controller.js";
+import { listRows } from "../controllers/reports.controller.js";
+const router = Router();
+router.get("/orders", listRows("orders"));
+router.get("/orders/:id", controller.get);
+router.post("/orders", controller.create);
+router.post("/orders/:id/confirm", controller.confirm);
+router.post("/orders/:id/cancel", controller.cancel);
+router.post("/orders/:id/inspect", controller.inspect);
+export default router;

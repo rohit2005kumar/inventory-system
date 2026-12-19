@@ -1,0 +1,139 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Owner {
+  id    Int     @id @default(1)
+  hash  String
+  /// Only legacy accounts awaiting private email setup can have a null email.
+  email String? @unique
+}
+
+model Session {
+  digest  String   @id
+  expires DateTime
+}
+
+model Product {
+  sku        String     @id
+  name       String
+  kind       String
+  photo      String     @default("")
+  price      Int
+  available  Int        @default(0)
+  reserved   Int        @default(0)
+  transit    Int        @default(0)
+  threshold  Int        @default(0)
+  archived   Boolean    @default(false)
+  components Json
+  rules      Json
+  movements  Movement[]
+}
+
+model Movement {
+  id      Int      @id @default(autoincrement())
+  date    DateTime @default(now())
+  sku     String
+  product Product  @relation(fields: [sku], references: [sku])
+  orderId String?
+  order   Order?   @relation(fields: [orderId], references: [id])
+  type    String
+  qty     Int
+  before  Json
+  after   Json
+  reason  String
+
+  @@unique([sku, orderId, type])
+}
+
+model Order {
+  id             String     @id
+  number         Int        @unique @default(autoincrement())
+  created        DateTime   @default(now())
+  customer       Json
+  items          Json
+  needs          Json
+  total          Int
+  delivery       Int
+  choice         String
+  status         String     @default("draft")
+  shortage       String?
+  picked         DateTime?
+  delivered      DateTime?
+  stopped        Boolean    @default(false)
+  refundDecision String?
+  shipment       Shipment?
+  movements      Movement[]
+  payments       Payment[]
+}
+
+model Payment {
+  ref      String   @id
+  orderId  String
+  order    Order    @relation(fields: [orderId], references: [id])
+  kind     String
+  amount   Int
+  state    String
+  source   String
+  date     DateTime
+  payoutId String?
+  payout   Payout?  @relation(fields: [payoutId], references: [ref])
+  fee      Int      @default(0)
+
+  @@unique([orderId, payoutId])
+}
+
+model Payout {
+  ref      String    @id
+  credit   Int
+  date     DateTime
+  source   String
+  lines    Json
+  issue    String?
+  payments Payment[]
+}
+
+model Shipment {
+  orderId      String    @id
+  order        Order     @relation(fields: [orderId], references: [id])
+  awb          String?   @unique
+  phase        String
+  parcel       Json
+  total        Int
+  advance      Int
+  cod          Int
+  correctedCod Int?
+  issue        String?
+  review       String?
+  warning      String?
+  lastSync     DateTime?
+  lastEvent    DateTime?
+  failures     Int       @default(0)
+  nextSync     DateTime  @default(now())
+  created      DateTime  @default(now())
+  history      Json
+  label        Bytes?
+  labelChecked Boolean   @default(false)
+}
+
+model Unbooked {
+  id        Int      @id @default(autoincrement())
+  orderId   String
+  reference String   @unique
+  snapshot  Json
+  created   DateTime @default(now())
+}
+
+model Callback {
+  key      String   @id
+  received DateTime @default(now())
+  payload  Json
+  done     Boolean  @default(false)
+
+  @@index([done, received])
+}

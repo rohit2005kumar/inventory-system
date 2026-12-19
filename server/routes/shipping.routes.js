@@ -1,0 +1,11 @@
+import { Router } from "express";
+import * as controller from "../controllers/shipping.controller.js";
+const router = Router();
+router.get("/orders/:id/label", controller.label);
+router.post("/orders/:id/book", controller.book);
+router.post("/orders/:id/service", controller.service);
+router.post("/orders/:id/sync", controller.sync);
+router.post("/orders/:id/clear-unbooked", controller.clear);
+router.post("/orders/:id/cancel-request", controller.cancel);
+router.post("/orders/:id/check-label", controller.verify);
+export default router;
